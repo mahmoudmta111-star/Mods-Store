@@ -3,18 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mods Store - متجر سكربتات وملفات المطورين</title>
-<meta name="description" content="متجر لمشاركة السكربتات والملفات الجاهزة للمطورين. تسجيل الدخول عبر ديسكورد الرسمي فقط، ولا نطلب كلمة مرور.">
-<meta name="robots" content="index,follow">
+<title>Mods Store</title>
 <link rel="icon" href="/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#060a14;--panel:#0d1424;--line:#1b2640;--blue:#3b82f6;--deep:#1d4ed8;--tx:#e8eefc;--mu:#8693b3;--red:#f0566a;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
-body{font:400 16px/1.7 "Tajawal",Tahoma,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;background:var(--bg);color:var(--tx);min-height:100vh}
-button,input,select,textarea{font:inherit;color:inherit}
-.brand,.hero h1,.cov h3,.t,dialog h2,.btn,.dl,.chip,.stat b{font-family:"Cairo","Tajawal",Tahoma,sans-serif}
+body{font:400 15.5px/1.8 "Readex Pro","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;background:var(--bg);color:var(--tx);min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:0}
+.brand,.hero h1,.cov h3,.t,dialog h2,.btn,.dl,.chip,.stat b{font-family:"Readex Pro","Noto Sans Arabic","Segoe UI",Tahoma,sans-serif}
 .hero h1{font-weight:800;letter-spacing:0}.cov h3,.t{font-weight:700}.btn,.dl,.chip{font-weight:600}.bd p,.au,label{font-weight:500}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -83,6 +81,17 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}
 #toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:#13204a;border:1px solid var(--blue);padding:8px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.cov h3{font-size:14px}.brand span{display:none}.user div{display:none}}
+
+.tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;padding:10px 16px;color:var(--mu);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--tx)}
+.tabs button.on{color:var(--tx);border-bottom-color:var(--blue)}
+.view{margin-inline-start:auto}
+.price{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:3px 12px;border-radius:999px;background:#0f2a1c;border:1px solid #1f6b3f;color:#4ade80;font-weight:700;font-size:14px}
+a.dl{display:block;text-align:center;text-decoration:none;color:inherit}
+.list a.dl{display:flex;align-items:center;justify-content:center;padding:9px 18px}
+a.dl.buy{background:linear-gradient(135deg,#16a34a,#15803d)}
+.note{color:var(--mu);font-size:12px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -95,6 +104,7 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}
 <main class="wrap">
   <section class="hero"><div><h1>Mods Store</h1><p>سكربتات وملفات وأنظمة جاهزة ينشرها المطورون. سجّل دخولك بديسكورد وحمّل مجاناً.</p><div style="margin-top:12px;display:flex;gap:8px" id="heroBtns"></div></div>
   <div class="stats"><div class="stat"><b id="sTotal">0</b><span>إجمالي المنشورات</span></div><div class="stat"><b id="sShown">0</b><span>ظاهر حالياً</span></div><div class="stat"><b id="sCats">0</b><span>الأقسام</span></div></div></section>
+  <nav class="tabs" id="tabs"><button class="on" data-s="mta">📦 سكربتات MTA</button><button data-s="tools">🛠️ الأدوات وبوتات ديسكورد</button><button data-s="shop">🛒 منتجات للبيع</button></nav>
   <div class="bar"><nav class="chips" id="chips"></nav><div class="view" id="view"><button data-v="list" title="قائمة">☰</button><button data-v="grid" title="شبكة">▦</button></div></div>
   <section class="grid list" id="grid"></section>
   <div class="pg" id="pg"></div>
@@ -107,10 +117,11 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}
   <form id="fUp">
     <label>العنوان</label><input class="f" name="title" maxlength="80" required>
     <label>القسم</label><select class="f" name="cat" id="selCat"></select>
+    <div id="priceRow" hidden><label>السعر</label><input class="f" name="price" maxlength="20" placeholder="مثال: 10$ أو 5 دولار"><p class="note">منتجات البيع ما يترفع لها ملف: الشراء يكون عن طريق سيرفر الديسكورد.</p></div>
     <label>الوصف</label><textarea class="f" name="desc" rows="3" maxlength="400"></textarea>
     <label>صورة الغلاف (اختياري، مربعة أفضل)</label><input class="f" type="file" name="cover" accept="image/*">
-    <label>ملف صغير (حتى 20 ميجا)</label><input class="f" type="file" name="file">
-    <label>أو رابط مباشر للملفات الكبيرة (باك أب مثلاً)</label><input class="f" name="link" type="url" placeholder="https://...">
+    <div id="fileRows"><label>ملف صغير (حتى 20 ميجا)</label><input class="f" type="file" name="file">
+    <label>أو رابط مباشر للملفات الكبيرة (باك أب مثلاً)</label><input class="f" name="link" type="url" placeholder="https://..."></div>
     <div class="err" id="upErr"></div>
     <div class="row"><button type="button" class="btn ghost" onclick="dUp.close()">إلغاء</button><button class="btn" id="upBtn">نشر</button></div>
   </form></dialog>
@@ -122,7 +133,12 @@ label{display:block;margin:10px 0 4px;color:var(--mu);font-size:13px}
 
 <script>
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let M,cat='',page=1,q='',t,allTotal=0,mode='list';
+let M,cat='',page=1,q='',t,allTotal=0,mode='list',sec='mta';
+const TOOLS='أدوات وبوتات ديسكورد',SHOP='منتجات للبيع',NEW=[TOOLS,SHOP],PRICE_RE=/\n?\[\[سعر:([^\]]{1,20})\]\]\s*$/;
+const mtaCats=()=>M.cats.filter(c=>!NEW.includes(c)),allCats=()=>[...mtaCats(),...NEW];
+const parsePost=p=>{let d=p.desc||'',price=p.price||'';const m=d.match(PRICE_RE);if(m){price=price||m[1].trim();d=d.replace(PRICE_RE,'')}return{d,price}};
+function renderChips(){$('chips').style.display=sec=='mta'?'':'none';$('chips').innerHTML=sec=='mta'?['الكل',...mtaCats()].map(c=>`<button class="chip${(c=='الكل'?'':c)==cat?' on':''}" data-c="${c=='الكل'?'':esc(c)}">${esc(c)}</button>`).join(''):''}
+function syncUp(){const s=$('selCat').value==SHOP;$('priceRow').hidden=!s;$('fileRows').hidden=s;$('fUp').elements.desc.maxLength=s?370:400}
 try{mode=localStorage.getItem('view')||'list'}catch{}
 const api=(u,o)=>fetch(u,o).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'صار خطأ');return j});
 const toast=m=>{$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(t);t=setTimeout(()=>$('toast').classList.remove('show'),2500)};
@@ -130,48 +146,57 @@ const need=()=>{if(!M.me){dLogin.showModal();return false}return true};
 
 async function init(){
   M=await api('/api/meta');
-  $('chips').innerHTML=['الكل',...M.cats].map((c,i)=>`<button class="chip${i?'':' on'}" data-c="${i?esc(c):''}">${esc(c)}</button>`).join('');
-  $('selCat').innerHTML=M.cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  renderChips();
+  $('selCat').innerHTML=allCats().map(c=>`<option>${esc(c)}</option>`).join('');
   const m=M.me;
   $('auth').innerHTML=!m?`<a class="btn" href="/auth/login">دخول بديسكورد</a>`:
    `<div class="user">${m.canUpload?'<button class="btn" id="bUp">+ نشر</button>':''}${['owner','assistant'].includes(m.role)?'<button class="btn ghost" id="bAdm">الرتب</button>':''}
     <img src="${esc(m.avatar)}" alt=""><div>${esc(m.name)}<small>${esc(m.rank)}</small></div><a class="btn ghost" href="/auth/logout">خروج</a></div>`;
-  if($('bUp'))$('bUp').onclick=()=>{$('upErr').textContent='';dUp.showModal()};
+  if($('bUp'))$('bUp').onclick=()=>{$('upErr').textContent='';$('selCat').value=sec=='tools'?TOOLS:sec=='shop'?SHOP:(mtaCats()[0]||'');syncUp();dUp.showModal()};
   if($('bAdm'))$('bAdm').onclick=openAdm;
   if(location.search.includes('login=1')){history.replaceState(0,'','/');dLogin.showModal()}
-  $('sCats').textContent=M.cats.length;
+  $('sCats').textContent=allCats().length;
   $('heroBtns').innerHTML=(M.invite?`<a class="btn" href="${esc(M.invite)}" target="_blank" rel="noopener">دخول سيرفر الديسكورد</a>`:'')+(m?'':'<a class="btn ghost" href="/auth/login">تسجيل الدخول</a>');
   setView(mode);load();
 }
 function setView(v){mode=v;$('grid').classList.toggle('list',v=='list');document.querySelectorAll('#view button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));try{localStorage.setItem('view',v)}catch{}}
 $('view').onclick=e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)};
 async function load(){
-  const d=await api(`/api/posts?page=${page}&cat=${encodeURIComponent(cat)}&q=${encodeURIComponent(q)}`);
-  if(!cat&&!q)allTotal=d.total;$('sTotal').textContent=allTotal;$('sShown').textContent=d.total;
-  $('grid').innerHTML=d.items.map(card).join('')||`<div class="empty">ما فيه شي هنا لحد الآن.</div>`;
+  const rc=sec=='tools'?TOOLS:sec=='shop'?SHOP:cat;
+  const d=await api(`/api/posts?page=${page}&cat=${encodeURIComponent(rc)}&q=${encodeURIComponent(q)}`);
+  if(!rc&&!q)allTotal=d.total;$('sTotal').textContent=allTotal;$('sShown').textContent=d.total;
+  if(sec=='mta'&&!cat)d.items=d.items.filter(p=>!NEW.includes(p.cat));
+  const emptyMsg=sec=='shop'?'ما فيه منتجات للبيع لحد الآن.':sec=='tools'?'ما فيه أدوات لحد الآن.':'ما فيه شي هنا لحد الآن.';
+  $('grid').innerHTML=d.items.map(card).join('')||`<div class="empty">${emptyMsg}</div>`;
   $('pg').innerHTML=d.pages>1?Array.from({length:d.pages},(_,i)=>`<button class="${i+1==page?'on':''}" data-p="${i+1}">${i+1}</button>`).join(''):'';
 }
-const card=p=>`<article class="card" data-id="${p.id}">
+const card=p=>{const{d,price}=parsePost(p),shop=p.cat==SHOP;return `<article class="card" data-id="${p.id}">
  <div class="cov${p.cover?'':' none'}" ${p.cover?`style="background-image:url('${esc(p.cover)}')"`:''}><span class="tag">${esc(p.cat)}</span><h3>${esc(p.title)}</h3></div>
- <div class="bd"><h4 class="t">${esc(p.title)}</h4><p>${esc(p.desc)}</p>
-  <div class="st"><button data-r="like" class="${p.mine=='like'?'on':''}" aria-label="إعجاب">👍 ${p.likes}</button><button data-r="dislike" class="${p.mine=='dislike'?'on':''}" aria-label="عدم إعجاب">👎 ${p.dislikes}</button><button data-r="love" class="${p.mine=='love'?'on':''}" aria-label="حب">❤️ ${p.loves}</button><span title="التحميلات">⬇ ${p.downloads}</span></div>
-  <button class="dl" data-dl>${p.big?'تحميل (رابط مباشر)':'تحميل الملف'}</button>
+ <div class="bd"><h4 class="t">${esc(p.title)}</h4><p>${esc(d)}</p>${shop&&price?`<div class="price">💰 ${esc(price)}</div>`:''}
+  <div class="st"><button data-r="like" class="${p.mine=='like'?'on':''}" aria-label="إعجاب">👍 ${p.likes}</button><button data-r="dislike" class="${p.mine=='dislike'?'on':''}" aria-label="عدم إعجاب">👎 ${p.dislikes}</button><button data-r="love" class="${p.mine=='love'?'on':''}" aria-label="حب">❤️ ${p.loves}</button>${shop?'':`<span title="التحميلات">⬇ ${p.downloads}</span>`}</div>
+  ${shop?(M.invite?`<a class="dl buy" href="${esc(M.invite)}" target="_blank" rel="noopener">🛒 شراء عبر ديسكورد</a>`:`<button class="dl buy" data-buy>🛒 شراء</button>`):`<button class="dl" data-dl>${p.big?'تحميل (رابط مباشر)':'تحميل الملف'}</button>`}
   <div class="au"><img src="${esc(p.author.avatar)}" alt=""><b>${esc(p.author.name)}</b><span class="rk">${esc(p.author.role)}</span>${M.me&&M.me.role=='owner'?'<button class="del" data-del>حذف</button>':''}</div>
- </div></article>`;
+ </div></article>`};
 
+$('tabs').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;sec=b.dataset.s;cat='';page=1;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));renderChips();load()};
+$('selCat').onchange=syncUp;
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;page=1;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x==b));load()};
 $('pg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){page=+b.dataset.p;load();scrollTo({top:0})}};
 $('q').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{q=e.target.value.trim();page=1;load()},300)};
 $('grid').onclick=async e=>{
   const c=e.target.closest('.card');if(!c)return;const id=c.dataset.id;
   try{
-    if(e.target.closest('[data-dl]')){if(need())location.href='/download/'+id}
+    if(e.target.closest('[data-buy]'))toast('للشراء تواصل مع الإدارة في سيرفر الديسكورد')
+    else if(e.target.closest('[data-dl]')){if(need())location.href='/download/'+id}
     else if(e.target.closest('[data-r]')){if(!need())return;const p=await api(`/api/posts/${id}/react`,{method:'POST',body:JSON.stringify({type:e.target.closest('[data-r]').dataset.r})});c.outerHTML=card(p)}
     else if(e.target.closest('[data-del]')&&confirm('حذف هذا المنشور نهائياً؟')){await api('/api/posts/'+id,{method:'DELETE'});toast('تم الحذف');load()}
   }catch(er){toast(er.message)}
 };
 $('fUp').onsubmit=async e=>{e.preventDefault();$('upBtn').disabled=true;$('upErr').textContent='';
-  try{await api('/api/posts',{method:'POST',body:new FormData(e.target)});e.target.reset();dUp.close();toast('تم النشر');page=1;load()}
+  try{const fd=new FormData(e.target);
+    if(fd.get('cat')==SHOP){const price=String(fd.get('price')||'').trim();if(!price)throw new Error('اكتب السعر');
+      fd.delete('file');fd.set('link',M.invite||'');fd.set('desc',String(fd.get('desc')||'').trim()+'\n[[سعر:'+price+']]')}
+    await api('/api/posts',{method:'POST',body:fd});e.target.reset();dUp.close();toast('تم النشر');page=1;load()}
   catch(er){$('upErr').textContent=er.message}$('upBtn').disabled=false};
 async function openAdm(){
   const us=await api('/api/users');const opts=Object.entries(M.ranks).filter(([k])=>k!='owner'&&(M.me.role=='owner'||k!='assistant'));
