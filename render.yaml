@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: mods-store
+    runtime: node
+    startCommand: node server.js
+    envVars:
+      - key: DISCORD_CLIENT_ID
+        sync: false
+      - key: DISCORD_CLIENT_SECRET
+        sync: false
+      - key: BASE_URL
+        sync: false
+      - key: OWNER_DISCORD
+        value: dz.tr
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DISCORD_INVITE
+        sync: false
